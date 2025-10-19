@@ -48,4 +48,7 @@ public class StringAddCalculator {
         return (int) sum;
     }
 
+    public String outputData(int result) {
+        return "결과 : " + result;
+    }
 }
