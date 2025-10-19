@@ -18,6 +18,40 @@ class ApplicationTest extends NsTest {
         );
     }
 
+    // 문자 섞임
+    @Test
+    void 구분자_숫자에_문자섞임() {
+        assertSimpleTest(() ->
+                assertThatThrownBy(() -> runException("1,2a:3"))
+                        .isInstanceOf(IllegalArgumentException.class)
+        );
+    }
+
+    @Test
+    void 커스텀_구분자_숫자에_문자섞임() {
+        assertSimpleTest(() ->
+                assertThatThrownBy(() -> runException("//;\\n1;2a;3"))
+                        .isInstanceOf(IllegalArgumentException.class)
+        );
+    }
+
+    // 음수
+    @Test
+    void 구분자_음수() {
+        assertSimpleTest(() ->
+                assertThatThrownBy(() -> runException("-1,2,3"))
+                        .isInstanceOf(IllegalArgumentException.class)
+        );
+    }
+
+    @Test
+    void 커스텀_구분자_음수() {
+        assertSimpleTest(() ->
+                assertThatThrownBy(() -> runException("//;\\n1;-2;3"))
+                        .isInstanceOf(IllegalArgumentException.class)
+        );
+    }
+
     // 공백
     @Test
     void 문자에_공백_포함() {

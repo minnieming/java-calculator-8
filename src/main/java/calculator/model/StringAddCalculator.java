@@ -20,4 +20,32 @@ public class StringAddCalculator {
         }
     }
 
+    public int sumNum(String[] tokens) {
+        long sum = 0;
+        for (String t : tokens) {
+            if (t.isEmpty()) {
+                continue;
+            }
+
+            if (Pattern.compile("[A-Za-z]").matcher(t).find()) {
+                throw new IllegalArgumentException("error4: 숫자 토큰에 문자가 섞였습니다.");
+            }
+
+            if (t.startsWith("-")) {
+                if (t.matches("-\\d+")) {
+                    throw new IllegalArgumentException("error6: 음수는 허용되지 않습니다.");
+                } else {
+                    throw new IllegalArgumentException("error6: 음수 혹은 잘못된 숫자 형식입니다.");
+                }
+            }
+
+            if (!t.matches("\\d+")) {
+                throw new IllegalArgumentException("error1: 잘못된 토큰 형식입니다.");
+            }
+
+            sum += Integer.parseInt(t);
+        }
+        return (int) sum;
+    }
+
 }
