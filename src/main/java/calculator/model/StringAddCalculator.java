@@ -4,6 +4,45 @@ import java.util.regex.Pattern;
 
 public class StringAddCalculator {
 
+    private static final String DEFAULT_DELIMS_REGEX = "[,:]";
+
+    public int calculate(String input) {
+        if (input == null) {
+            throw new IllegalArgumentException("error: 입력은 null일 수 없습니다.");
+        }
+
+        String normalized = input.replace("\\n", "\n");
+
+        if ("\n".equals(normalized) || normalized.isEmpty()) {
+            return 0;
+        }
+
+        boolean customMode = false;
+        String body = normalized;
+        String delimRegex = DEFAULT_DELIMS_REGEX;
+
+        if (normalized.startsWith("//")) {
+            int nl = normalized.indexOf('\n');
+            if (nl < 0) {
+                throw new IllegalArgumentException("error2: 커스텀 구분자 형식이 한쌍이 아닙니다(\\n 누락).");
+            }
+            String header = normalized.substring(2, nl);
+            if (header.length() != 1 || header.charAt(0) == ' ') {
+                throw new IllegalArgumentException("error3: 커스텀 구분자는 공백이 아니며 길이 1이어야 합니다.");
+            }
+            customMode = true;
+            char custom = header.charAt(0);
+            delimRegex = Pattern.quote(String.valueOf(custom)) + "|" + DEFAULT_DELIMS_REGEX;
+            body = normalized.substring(nl + 1);
+        }
+
+        checkSum(body, customMode);
+
+        String[] tokens = splitNum(body, delimRegex);
+
+        return sumNum(tokens);
+    }
+
     public String[] splitNum(String body, String delimRegex) {
         return body.split(delimRegex, -1);
     }
