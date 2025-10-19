@@ -4,9 +4,63 @@ import camp.nextstep.edu.missionutils.test.NsTest;
 import org.junit.jupiter.api.Test;
 
 import static camp.nextstep.edu.missionutils.test.Assertions.assertSimpleTest;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ApplicationTest extends NsTest {
+
+    /* 정상 동작 테스트 */
+
+    // 구분자
+    @Test
+    void 구분자_쉼표() {
+        assertSimpleTest(()->{
+            run("1,23");
+            assertThat(output()).contains("결과 : 24");
+        });
+    }
+
+    @Test
+    void 구분자_콜론() {
+        assertSimpleTest(()->{
+            run("12:3");
+            assertThat(output()).contains("결과 : 15");
+        }) ;
+    }
+
+    @Test
+    void 구분자_혼용() {
+        assertSimpleTest(() -> {
+            run("1,2:3");
+            assertThat(output()).contains("결과 : 6");
+        });
+    }
+
+    // 커스텀 구분자
+    @Test
+    void 커스텀_구분자() {
+        assertSimpleTest(() -> {
+            run("//;\\n1;2;3");
+            assertThat(output()).contains("결과 : 6");
+        });
+    }
+
+    @Test
+    void 커스텀_구분자_구분자_가능() { // 구분자가 들어와도 가능!
+        assertSimpleTest(()->{
+            run("//,\\n1,23");
+            assertThat(output()).contains("결과 : 24");
+        });
+    }
+
+    // 빈 문자열
+    @Test
+    void 빈문자열() {
+        assertSimpleTest(() -> {
+            run("\n"); // 빈 문자열을 나타내기 위해
+            assertThat(output()).contains("결과 : 0");
+        });
+    }
 
     /* 오류 동작 테스트 */
 
@@ -14,6 +68,38 @@ class ApplicationTest extends NsTest {
     void 잘못된_구분자() {
         assertSimpleTest(() ->
                 assertThatThrownBy(() -> runException("1|2,3:4"))
+                        .isInstanceOf(IllegalArgumentException.class)
+        );
+    }
+
+    @Test
+    void 커스텀_구분자_맞지않는_쌍() {
+        assertSimpleTest(() ->
+                assertThatThrownBy(() -> runException("//;\\n//;12;3 ")) // \n 누락
+                        .isInstanceOf(IllegalArgumentException.class)
+        );
+    }
+
+    @Test
+    void 커스텀_구분자_형식_오류() {
+        assertSimpleTest(() ->
+                assertThatThrownBy(() -> runException("//**\\n1**2**3"))
+                        .isInstanceOf(IllegalArgumentException.class)
+        );
+    }
+
+    @Test
+    void 커스텀_구분자_구분자_없음() {
+        assertSimpleTest(() ->
+                assertThatThrownBy(() -> runException("//\\n1,2,3"))
+                        .isInstanceOf(IllegalArgumentException.class)
+        );
+    }
+
+    @Test
+    void 커스텀_구분자_공백() {
+        assertSimpleTest(()->
+                assertThatThrownBy(()-> runException("// \\n123"))
                         .isInstanceOf(IllegalArgumentException.class)
         );
     }
@@ -52,7 +138,6 @@ class ApplicationTest extends NsTest {
         );
     }
 
-    // 공백
     @Test
     void 문자에_공백_포함() {
         assertSimpleTest(() ->
